@@ -27,13 +27,27 @@ jobs:
 
       - name: Extract plugin
         run: |
+          mkdir -p project
           unzip -q NovaAltar_TuTorGrief_1.21.11.zip -d project
 
+      - name: Find Gradle project
+        id: find
+        run: |
+          FILE=$(find project -type f \( -name build.gradle -o -name build.gradle.kts \) | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "Gradle build file not found!"
+            find project -maxdepth 5 -type f
+            exit 1
+          fi
+          DIR=$(dirname "$FILE")
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "Found project: $DIR"
+
       - name: Build plugin
-        run: gradle -p project clean build
+        run: gradle -p "${{ steps.find.outputs.dir }}" clean build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: TuTorGrief-Plugin
-          path: project/build/libs/*.jar
+          path: project/**/build/libs/*.jar
