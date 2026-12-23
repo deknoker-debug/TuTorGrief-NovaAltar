@@ -1,9 +1,8 @@
+
 name: Build TuTorGrief Plugin
 
 on:
   push:
-    branches: [ "main", "master" ]
-  pull_request:
     branches: [ "main", "master" ]
   workflow_dispatch:
 
@@ -12,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Java 21
@@ -26,11 +25,15 @@ jobs:
         with:
           gradle-version: '8.14'
 
+      - name: Extract plugin
+        run: |
+          unzip -q NovaAltar_TuTorGrief_1.21.11.zip -d project
+
       - name: Build plugin
-        run: gradle clean build
+        run: gradle -p project clean build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: TuTorGrief-Plugin
-          path: build/libs/*.jar
+          path: project/build/libs/*.jar
